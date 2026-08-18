@@ -1,14 +1,15 @@
 import asyncio
+import os
 
-import google.auth
 from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.adk.tools.bigquery import BigQueryToolset, BigQueryCredentialsConfig
-from google.adk.tools.bigquery.config import BigQueryToolConfig, WriteMode
 from google.genai import types
 from google.oauth2 import service_account
-from google.adk.tools.bigquery import BigQueryToolset, BigQueryCredentialsConfig
+from dotenv import load_dotenv
+
+load_dotenv()  
 
 AGENT_NAME = "bigquery_agent"
 APP_NAME = "bigquery_app"
@@ -18,7 +19,7 @@ GEMINI_MODEL = "gemini-3.6-flash"
 
 
 # Load Service Account credentials
-credentials = service_account.Credentials.from_service_account_file('/Users/user/workspace/Devoteam/agent-analytics-observability-offer/agents/sa_bq_adk.json')
+credentials = service_account.Credentials.from_service_account_file(os.getenv('GOOGLE_APPLICATION_CREDENTIALS'))
 
 # Configure the toolset
 credentials_config = BigQueryCredentialsConfig(credentials=credentials)
