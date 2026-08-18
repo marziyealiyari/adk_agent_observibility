@@ -7,6 +7,8 @@ from google.adk.sessions import InMemorySessionService
 from google.adk.tools.bigquery import BigQueryToolset, BigQueryCredentialsConfig
 from google.adk.tools.bigquery.config import BigQueryToolConfig, WriteMode
 from google.genai import types
+from google.oauth2 import service_account
+from google.adk.tools.bigquery import BigQueryToolset, BigQueryCredentialsConfig
 
 AGENT_NAME = "bigquery_agent"
 APP_NAME = "bigquery_app"
@@ -14,12 +16,15 @@ USER_ID = "user1234"
 SESSION_ID = "1234"
 GEMINI_MODEL = "gemini-3.6-flash"
 
-credentials, project_id = google.auth.default()
+
+# Load Service Account credentials
+credentials = service_account.Credentials.from_service_account_file('/Users/user/workspace/Devoteam/agent-analytics-observability-offer/agents/sa_bq_adk.json')
+
+# Configure the toolset
 credentials_config = BigQueryCredentialsConfig(credentials=credentials)
-tool_config = BigQueryToolConfig(write_mode=WriteMode.BLOCKED)
-bigquery_toolset = BigQueryToolset(
-    credentials_config=credentials_config, bigquery_tool_config=tool_config
-)
+bigquery_toolset = BigQueryToolset(credentials_config=credentials_config)
+
+
 
 bigquery_agent = Agent(
     model=GEMINI_MODEL,
