@@ -8,7 +8,8 @@ from google.adk.tools.bigquery import BigQueryToolset, BigQueryCredentialsConfig
 from google.genai import types
 from google.oauth2 import service_account
 from dotenv import load_dotenv
-
+from google.adk.tools.bigquery import BigQueryToolset, BigQueryCredentialsConfig
+from google.adk.tools.bigquery.config import BigQueryToolConfig, WriteMode
 load_dotenv()  
 
 AGENT_NAME = "bigquery_agent"
@@ -19,12 +20,21 @@ GEMINI_MODEL = "gemini-3.6-flash"
 
 
 # Load Service Account credentials
-credentials = service_account.Credentials.from_service_account_file(os.getenv('GOOGLE_APPLICATION_CREDENTIALS'))
+credentials = service_account.Credentials.from_service_account_file(
+    os.getenv('GOOGLE_APPLICATION_CREDENTIALS')
+)
 
-# Configure the toolset
+# Configure the toolset with an explicit compute project
+tool_config = BigQueryToolConfig(
+    compute_project_id= os.getenv('GOOGLE_CLOUD_PROJECT'),  
+    write_mode=WriteMode.BLOCKED,         
+)
+
 credentials_config = BigQueryCredentialsConfig(credentials=credentials)
-bigquery_toolset = BigQueryToolset(credentials_config=credentials_config)
-
+bigquery_toolset = BigQueryToolset(
+    credentials_config=credentials_config,
+    bigquery_tool_config=tool_config,
+)
 
 
 bigquery_agent = Agent(
