@@ -9,8 +9,18 @@ from google.genai import types
 from google.oauth2 import service_account
 from dotenv import load_dotenv
 from google.adk.tools.bigquery import BigQueryToolset, BigQueryCredentialsConfig
-from google.adk.tools.bigquery.config import BigQueryToolConfig, WriteMode
+from google.adk.tools.bigquery.config import BigQueryToolConfig, WriteMode 
+from plugins.bigquery_analytics import bq_analytics_plugin
+from google.adk.apps import App
 load_dotenv()  
+
+# --- Initialize the Plugin ---
+plugins = [bq_analytics_plugin]
+
+# --- Initialize Tools & Model ---
+tools = []
+bigquery_toolset = BigQueryToolset()
+tools.append(bigquery_toolset)
 
 AGENT_NAME = "bigquery_agent"
 APP_NAME = "bigquery_app"
@@ -88,3 +98,11 @@ if __name__ == "__main__":
         "What is the statistical correlation between education_num, age, and the income_bracket?",
     ]:
         call_agent(q)
+
+
+        # --- Create the App ---
+app = App(
+    name="agent_observability_bq",
+    root_agent=root_agent,
+    plugins=plugins,
+)
