@@ -66,7 +66,7 @@ bigquery_toolset = BigQueryToolset()
 tools.append(bigquery_toolset)
 
 root_agent = Agent(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash",
     name="agent_observability_bq",
     description="An agent that demonstrates observability via logging to Google BigQuery.",
     instruction="""
