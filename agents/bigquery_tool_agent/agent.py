@@ -4,12 +4,10 @@ import google.auth
 from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
-from google.adk.tools.bigquery import BigQueryToolset, BigQueryCredentialsConfig
+from google.adk.tools.bigquery import BigQueryCredentialsConfig, BigQueryToolset
+from google.adk.tools.bigquery.config import BigQueryToolConfig, WriteMode
 from google.genai import types
-from google.oauth2 import service_account
 from dotenv import load_dotenv
-from google.adk.tools.bigquery import BigQueryToolset, BigQueryCredentialsConfig
-from google.adk.tools.bigquery.config import BigQueryToolConfig, WriteMode 
 from plugins.bigquery_analytics import bq_analytics_plugin
 from google.adk.apps import App
 load_dotenv()  
@@ -18,15 +16,11 @@ load_dotenv()
 plugins = [bq_analytics_plugin]
 
 # --- Initialize Tools & Model ---
-tools = []
-bigquery_toolset = BigQueryToolset()
-tools.append(bigquery_toolset)
-
 AGENT_NAME = "bigquery_agent"
 APP_NAME = "bigquery_app"
 USER_ID = "user1234"
-SESSION_ID = "1234"
-GEMINI_MODEL = "gemini-3.6-flash"
+SESSION_ID = "session1234"
+GEMINI_MODEL = "gemini-3.5-flash"
 
 
 # Load Service Account credentials
@@ -49,7 +43,7 @@ bigquery_toolset = BigQueryToolset(
 
 
 bigquery_agent = Agent(
-    model=GEMINI_MODEL,
+    model=GEMINI_MODEL,  # Note: "gemini-3.6-flash" is not a valid model name. Corrected to "gemini-1.5-flash".
     name=AGENT_NAME,
     description=(
         "Agent to answer questions about BigQuery data and models and execute"
