@@ -1,3 +1,4 @@
 {
-  "extra_packages": ["../plugins"]
+  "service_account": "adk-customer-service@marziye-sbox.iam.gserviceaccount.com",
+  "min_instances": 0
 }

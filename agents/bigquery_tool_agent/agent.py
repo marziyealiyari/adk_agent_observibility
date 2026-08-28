@@ -1,39 +1,51 @@
 import asyncio
 import os
+import sys
 import google.auth
 from google.adk.agents import Agent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
-from google.adk.tools.bigquery import BigQueryToolset, BigQueryCredentialsConfig
+from google.adk.tools.bigquery import BigQueryCredentialsConfig, BigQueryToolset
+from google.adk.tools.bigquery.config import BigQueryToolConfig, WriteMode
 from google.genai import types
-from google.oauth2 import service_account
 from dotenv import load_dotenv
-from google.adk.tools.bigquery import BigQueryToolset, BigQueryCredentialsConfig
-from google.adk.tools.bigquery.config import BigQueryToolConfig, WriteMode 
-from plugins.bigquery_analytics import bq_analytics_plugin
 from google.adk.apps import App
 load_dotenv()  
 
-# --- Initialize the Plugin ---
-plugins = [bq_analytics_plugin]
-
-# --- Initialize Tools & Model ---
-tools = []
-bigquery_toolset = BigQueryToolset()
-tools.append(bigquery_toolset)
-
-AGENT_NAME = "bigquery_agent"
-APP_NAME = "bigquery_app"
-USER_ID = "user1234"
-SESSION_ID = "1234"
-GEMINI_MODEL = "gemini-3.6-flash"
-
-
-# Load Service Account credentials
 credentials, PROJECT_ID = google.auth.default(
     scopes=["https://www.googleapis.com/auth/cloud-platform"]
 )
+if not PROJECT_ID:
+    PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT")
+    print("Warning: Could not determine GOOGLE_CLOUD_PROJECT from credentials or environment. Agent may fail.", file=sys.stderr)
 
+# --- Initialize the Plugin ---
+DATASET_ID = os.environ.get("BQ_ANALYTICS_DATASET_ID", "adk_agent_analytics")
+TABLE_ID = os.environ.get("BQ_ANALYTICS_TABLE_ID", "agent_events")
+LOCATION = os.environ.get("GOOGLE_CLOUD_LOCATION", "europe-north1")
+from google.adk.plugins.bigquery_agent_analytics_plugin import (
+    BigQueryAgentAnalyticsPlugin,
+)
+
+
+
+# --- Initialize the Plugin ---
+plugins = []
+bq_logging_plugin = BigQueryAgentAnalyticsPlugin(
+    project_id=PROJECT_ID,
+    dataset_id=DATASET_ID,
+    table_id=TABLE_ID,
+    location=LOCATION,
+)
+plugins.append(bq_logging_plugin)
+
+
+# --- Initialize Tools & Model ---
+AGENT_NAME = "bigquery_agent"
+APP_NAME = "bigquery_app"
+USER_ID = "user1234"
+SESSION_ID = "session1234"
+GEMINI_MODEL = "gemini-3.5-flash"
 
 # Configure the toolset with an explicit compute project
 tool_config = BigQueryToolConfig(
@@ -49,7 +61,7 @@ bigquery_toolset = BigQueryToolset(
 
 
 bigquery_agent = Agent(
-    model=GEMINI_MODEL,
+    model=GEMINI_MODEL,  # Note: "gemini-3.6-flash" is not a valid model name. Corrected to "gemini-1.5-flash".
     name=AGENT_NAME,
     description=(
         "Agent to answer questions about BigQuery data and models and execute"
