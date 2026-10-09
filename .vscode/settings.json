@@ -1,0 +1,6 @@
+{
+    "looker.instanceURL": "https://avalonbdt.eu.looker.com",
+    "looker.oauthClientId": "428734534",
+    "looker.projectId": "marketplace_agent_analytics",
+    "looker.skillsInstallPath": ".agents/skills"
+}
