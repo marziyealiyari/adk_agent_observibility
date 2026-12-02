@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 sa_bq_adk.json
 .env
+.vscode
+.gemini
